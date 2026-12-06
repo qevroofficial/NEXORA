@@ -20,3 +20,6 @@ html{scroll-behavior:smooth}body{background:var(--nx-bg);color:var(--nx-text)}::
 @media(max-width:760px){.utility-hero{padding:115px 0 45px}.utility-section{padding:45px 0 75px}.utility-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.comparison-grid,.editorial-grid{grid-template-columns:1fr}.comparison-grid article{display:block}.wishlist-link{font-size:8px}.footer-column-legal{grid-column:1/-1}.cart-page-item{gap:12px}.cart-page-item img{width:76px}.cart-page-item h3{font-size:14px}}
 @media(max-width:390px){.utility-products{grid-template-columns:1fr}.product-utility button{font-size:9px;padding:8px}.cart-page-item{flex-wrap:wrap}.cart-page-item button{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button-primary,.product-utility button{transition:none}}
+
+.compare-link{font-size:9px;letter-spacing:.12em;color:var(--nx-muted);white-space:nowrap}.compare-link:hover{color:var(--nx-text)}
+@media(max-width:760px){.compare-link{font-size:8px}}
