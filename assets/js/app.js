@@ -29,7 +29,7 @@ function renderBag(){
   const count = bag.reduce((sum,item)=>sum+item.qty,0);
   document.querySelectorAll(".cart-count").forEach(el=>el.textContent=count);
   const items = document.querySelector(".cart-items");
-  if(items){ if(!bag.length) items.innerHTML='<p class="cart-empty">Your bag is taking a little break.<br>Let\'s find something useful.</p>'; else items.innerHTML=bag.map(item=>{const p=NEXORA_PRODUCTS[item.id];return `<article class="cart-item"><img src="${p.image}" alt=""><div><b>${p.name}</b><small>${item.finish || "Titanium"} · Qty ${item.qty}</small><strong>${money(p.price*item.qty)}</strong><button data-remove="${item.id}">Remove</button></div></article>`;}).join(""); }
+  if(items){ if(!bag.length) items.innerHTML='<p class="cart-empty">Your bag is taking a little break.<br>Let\'s find something useful.</p>'; else items.innerHTML=bag.map(item=>{const p=NEXORA_PRODUCTS[item.id];return `<article class="cart-item"><img src="${p.image}" alt=""><div><b>${p.name}</b><small>${item.finish || "Titanium"}</small><div class="cart-quantity"><button type="button" data-cart-qty="minus" data-id="${item.id}" data-finish="${item.finish || "Titanium"}" aria-label="Decrease ${p.name} quantity">−</button><span>Qty ${item.qty}</span><button type="button" data-cart-qty="plus" data-id="${item.id}" data-finish="${item.finish || "Titanium"}" aria-label="Increase ${p.name} quantity">+</button></div><strong>${money(p.price*item.qty)}</strong><button data-remove="${item.id}" data-finish="${item.finish || "Titanium"}">Remove</button></div></article>`;}).join(""); }
   const subtotal = bag.reduce((sum,item)=>sum+NEXORA_PRODUCTS[item.id].price*item.qty,0);
   document.querySelectorAll(".cart-subtotal").forEach(el=>el.textContent=money(subtotal));
 }
@@ -43,7 +43,7 @@ document.querySelector(".cart-trigger")?.addEventListener("click",openCart);
 document.querySelector(".cart-close")?.addEventListener("click",closeCart);
 overlay?.addEventListener("click",e=>{if(e.target===overlay)closeCart();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeCart();document.querySelector(".main-nav")?.classList.remove("nav-open");menuToggle?.setAttribute("aria-expanded","false");}});
-document.querySelector(".cart-items")?.addEventListener("click",e=>{const btn=e.target.closest("[data-remove]");if(btn){bag=bag.filter(item=>item.id!==btn.dataset.remove);saveBag();}});
+document.querySelector(".cart-items")?.addEventListener("click",e=>{const qtyButton=e.target.closest("[data-cart-qty]");if(qtyButton){const item=bag.find(entry=>entry.id===qtyButton.dataset.id&&entry.finish===(qtyButton.dataset.finish||"Titanium"));if(item){item.qty=Math.max(1,Math.min(9,item.qty+(qtyButton.dataset.cartQty==="plus"?1:-1)));saveBag();}return;}const btn=e.target.closest("[data-remove]");if(btn){bag=bag.filter(item=>!(item.id===btn.dataset.remove&&item.finish===(btn.dataset.finish||"Titanium")));saveBag();}});
 document.querySelector(".checkout-button")?.addEventListener("click",()=>toast("Checkout is a demo and is not connected."));
 // Product-page add-to-cart handler is registered once below, after product details are initialized.
 
@@ -56,11 +56,18 @@ if(page==="product"){
  document.querySelector("#add-to-cart")?.addEventListener("click",()=>{const qty=Number(document.querySelector("#quantity").textContent);const finish=document.querySelector("#finish-name").textContent;addToBag(id,qty,finish);openCart();});
 }
 
-// Collection filters and sorting
+// Collection filters, live search and sorting
 if(page==="shop"){
- const grid=document.querySelector("#shop-products");const cards=[...grid.querySelectorAll(".product-card")];let active=new URLSearchParams(location.search).get("category")||"all";
- function apply(){cards.forEach(card=>card.hidden=active!=="all"&&card.dataset.category!==active);document.querySelectorAll(".filter-button").forEach(btn=>btn.classList.toggle("active",btn.dataset.filter===active));document.querySelector("#empty-products").hidden=cards.some(card=>!card.hidden);}
+ const grid=document.querySelector("#shop-products");const cards=[...grid.querySelectorAll(".product-card")];const search=document.querySelector("#product-search");const resultCount=document.querySelector("#product-result-count");let active=new URLSearchParams(location.search).get("category")||"all";let query="";
+ function apply(){
+  let visible=0;
+  cards.forEach(card=>{const categoryMatch=active==="all"||card.dataset.category===active;const textMatch=card.textContent.toLowerCase().includes(query);card.hidden=!(categoryMatch&&textMatch);if(!card.hidden)visible++;});
+  document.querySelectorAll(".filter-button").forEach(btn=>btn.classList.toggle("active",btn.dataset.filter===active));
+  document.querySelector("#empty-products").hidden=visible!==0;
+  if(resultCount)resultCount.textContent=visible+" "+(visible===1?"PRODUCT":"PRODUCTS");
+ }
  document.querySelectorAll(".filter-button").forEach(btn=>btn.addEventListener("click",()=>{active=btn.dataset.filter;apply();}));
+ search?.addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();apply();});
  document.querySelector("#sort-products").addEventListener("change",e=>{const sorted=[...cards].sort((a,b)=>e.target.value==="low"?Number(a.dataset.price)-Number(b.dataset.price):e.target.value==="high"?Number(b.dataset.price)-Number(a.dataset.price):cards.indexOf(a)-cards.indexOf(b));sorted.forEach(card=>grid.appendChild(card));});
  apply();
 }
