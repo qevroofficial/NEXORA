@@ -22,7 +22,10 @@ menuToggle?.addEventListener("click", () => { const open = menuToggle.getAttribu
 document.querySelectorAll(".main-nav a").forEach(a => a.addEventListener("click", () => { menuToggle?.setAttribute("aria-expanded","false"); document.querySelector(".main-nav")?.classList.remove("nav-open"); document.body.classList.remove("menu-open"); }));
 
 let bag = [];
-try { bag = JSON.parse(localStorage.getItem("nexora-bag") || "[]"); } catch { bag = []; }
+try {
+  const stored = JSON.parse(localStorage.getItem("nexora-bag") || "[]");
+  bag = Array.isArray(stored) ? stored.filter(item => item && NEXORA_PRODUCTS[item.id] && Number.isInteger(item.qty) && item.qty > 0).map(item => ({id:item.id,qty:Math.min(9,item.qty),finish:["Titanium","Graphite","Blue"].includes(item.finish)?item.finish:"Titanium"})) : [];
+} catch { bag = []; }
 const money = n => "$" + Number(n).toLocaleString("en-US");
 function saveBag(){ try { localStorage.setItem("nexora-bag", JSON.stringify(bag)); } catch {} renderBag(); }
 function renderBag(){
@@ -34,7 +37,7 @@ function renderBag(){
   document.querySelectorAll(".cart-subtotal").forEach(el=>el.textContent=money(subtotal));
 }
 function toast(message){const el=document.querySelector(".toast");if(!el)return;el.textContent=message;el.classList.add("toast-show");window.clearTimeout(toast.timer);toast.timer=window.setTimeout(()=>el.classList.remove("toast-show"),2600);}
-function addToBag(id,qty=1,finish="Titanium"){const existing=bag.find(item=>item.id===id&&item.finish===finish);if(existing)existing.qty+=qty;else bag.push({id,qty,finish});saveBag();toast("Added to your bag.");}
+function addToBag(id,qty=1,finish="Titanium"){if(!NEXORA_PRODUCTS[id])return;qty=Math.max(1,Math.min(9,Number(qty)||1));if(!["Titanium","Graphite","Blue"].includes(finish))finish="Titanium";const existing=bag.find(item=>item.id===id&&item.finish===finish);if(existing)existing.qty=Math.min(9,existing.qty+qty);else bag.push({id,qty,finish});saveBag();toast("Added to your bag.");}
 renderBag();
 const overlay=document.querySelector(".cart-overlay");
 function openCart(){overlay?.classList.add("cart-open");overlay?.setAttribute("aria-hidden","false");document.body.classList.add("cart-visible");}
@@ -49,7 +52,7 @@ document.querySelector(".checkout-button")?.addEventListener("click",()=>toast("
 
 // Product detail page
 if(page==="product"){
- const id=new URLSearchParams(location.search).get("id")||"nexora-one";const p=NEXORA_PRODUCTS[id]||NEXORA_PRODUCTS["nexora-one"];
+ const requestedId=new URLSearchParams(location.search).get("id")||"nexora-one";const id=NEXORA_PRODUCTS[requestedId]?requestedId:"nexora-one";const p=NEXORA_PRODUCTS[id];
  document.title=p.name+" — NEXORA";document.querySelector("#crumb-product").textContent=p.name;document.querySelector("#detail-category").textContent=p.category;document.querySelector("#detail-name").textContent=p.name;document.querySelector("#detail-description").textContent=p.description;document.querySelector("#detail-price").textContent=money(p.price);document.querySelector("#detail-overview").textContent=p.overview;const img=document.querySelector("#detail-image");img.src=p.image;img.alt=p.name;
  document.querySelectorAll("[data-quantity]").forEach(btn=>btn.addEventListener("click",()=>{const out=document.querySelector("#quantity");out.textContent=Math.max(1,Math.min(9,Number(out.textContent)+(btn.dataset.quantity==="plus"?1:-1)));}));
  document.querySelectorAll(".finish-swatch").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".finish-swatch").forEach(b=>b.classList.remove("selected"));btn.classList.add("selected");document.querySelector("#finish-name").textContent=btn.dataset.finish;}));
