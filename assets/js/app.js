@@ -45,7 +45,7 @@ overlay?.addEventListener("click",e=>{if(e.target===overlay)closeCart();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeCart();document.querySelector(".main-nav")?.classList.remove("nav-open");menuToggle?.setAttribute("aria-expanded","false");}});
 document.querySelector(".cart-items")?.addEventListener("click",e=>{const btn=e.target.closest("[data-remove]");if(btn){bag=bag.filter(item=>item.id!==btn.dataset.remove);saveBag();}});
 document.querySelector(".checkout-button")?.addEventListener("click",()=>toast("Checkout is a demo and is not connected."));
-document.querySelectorAll(".add-to-cart").forEach(btn=>btn.addEventListener("click",()=>{const id=new URLSearchParams(location.search).get("id")||"nexora-one";const qty=Number(document.querySelector("#quantity")?.textContent||1);const finish=document.querySelector("#finish-name")?.textContent||"Titanium";addToBag(id,qty,finish);openCart();}));
+// Product-page add-to-cart handler is registered once below, after product details are initialized.
 
 // Product detail page
 if(page==="product"){
